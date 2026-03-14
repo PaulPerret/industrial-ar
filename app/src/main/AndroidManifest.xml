@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- ── Permissions ─────────────────────────────────────────────────────── -->
+
+    <!-- Camera: required for ARCore plane detection (tablet) and passthrough (Quest) -->
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <!-- Internet: remote equipment catalogue + BIM asset streaming -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Storage: import local BIM / CAD files -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+
+    <!-- ── Hardware features — must all be direct children of <manifest> ────── -->
+
+    <!-- Filament requires OpenGL ES 3.0+ -->
+    <uses-feature android:glEsVersion="0x00030000" android:required="true" />
+
+    <!-- Camera is mandatory -->
+    <uses-feature android:name="android.hardware.camera.ar" android:required="true" />
+
+    <!-- ARCore requirement (tablet flavor) -->
+    <uses-feature android:name="android.hardware.camera" android:required="true" />
+
+    <!-- VR headtracking (Quest flavor — mark required only in quest flavor manifest) -->
+    <uses-feature android:name="android.hardware.vr.headtracking" android:required="false" />
+
+    <!-- Meta Quest passthrough (optional) -->
+    <uses-feature android:name="com.oculus.feature.PASSTHROUGH" android:required="false" />
+
+    <application
+        android:name=".IndustrialArApplication"
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.IndustrialAR"
+        android:hardwareAccelerated="true">
+
+        <!-- ARCore availability check — required metadata for tablet flavor -->
+        <meta-data
+            android:name="com.google.ar.core"
+            android:value="required"
+            tools:replace="android:value" />
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:screenOrientation="landscape"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:launchMode="singleTop">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+
+                <!-- Quest: declare as VR application so the OS routes it correctly -->
+                <!-- In quest flavor: also add com.oculus.intent.category.VR_APPLICATION -->
+            </intent-filter>
+
+            <!-- Accept file imports from file pickers (BIM / CAD files) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="model/gltf+json" />
+                <data android:mimeType="model/gltf-binary" />
+                <data android:mimeType="application/octet-stream" />
+            </intent-filter>
+        </activity>
+
+    </application>
+
+</manifest>
